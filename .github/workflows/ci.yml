@@ -1,50 +1,50 @@
-name: "Build & Deploy to GitHub Pages"
+name: Build and deploy to GitHub Pages
+
+# Wanneer start de workflow? Bij elke push naar de branch main.
 on:
   push:
     branches: [ main ]
 
+# Rechten voor het automatische token van deze workflow
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: read    # de code lezen
+  pages: write      # naar GitHub Pages publiceren
+  id-token: write   # bewijzen dat de deploy van deze workflow komt
 
 jobs:
+  # ---------- CI: bouwen, testen en de website maken ----------
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: "Checkout"
-        uses: actions/checkout@v5
+      - name: Checkout repository
+        uses: actions/checkout@v6
 
-      - name: "Set up JDK 17"
+      - name: Set up JDK 21
         uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: '21'
+          cache: maven
 
-      - name: "Build & test"
-        run: mvn -B clean test
+      - name: Build and test
+        run: mvn -B verify
 
-      - name: "Generate site (run Main)"
+      - name: Generate website
         run: mvn -B exec:java
 
-      - name: "Debug: list target/site"
-        run: ls -la target/site
-
-      - name: "Upload Pages artifact"
-        uses: actions/upload-pages-artifact@v5
+      - name: Upload website
+        uses: actions/upload-pages-artifact@v4
         with:
           path: target/site
 
+  # ---------- CD: de website online zetten ----------
   deploy:
-    needs: build
+    needs: build          # start alleen als build geslaagd is
     runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: "Deploy"
+      - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@v4
