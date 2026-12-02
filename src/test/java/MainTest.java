@@ -1,22 +1,24 @@
-import static org.junit.Assert.*;
-import org.junit.Test;
-import java.io.File;
-import java.nio.file.Files;
-import java.nio.file.Paths;
-import static org.junit.Assert.*;
-public class MainTest {
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class MainTest {
+
     @Test
-    public void testHtmlOutput() throws Exception {
-        // Eerst de Main-applicatie uitvoeren zodat het bestand wordt gegenereerd
-        Main.main(null);
+    void htmlIsAValidPage() {
+        String html = Main.generateHtml("Test");
 
-        // Controleer of het HTML-bestand bestaat
-        File file = new File("target/site/index.html");
-        assertTrue("HTML file should be generated", file.exists());
+        assertTrue(html.startsWith("<!DOCTYPE html>"),
+                "Moet beginnen met <!DOCTYPE html>");
+        assertTrue(html.contains("</html>"),
+                "Moet eindigen met </html>");
+    }
 
-        // Lees en controleer de inhoud
-        String content = new String(Files.readAllBytes(Paths.get("target/site/index.html")));
-        // assertTrue("Content should contain the expected message",
-           //      content.contains("<h1>Hello, GitHub Actions with CI/CD and Pages!</h1>"));
+    @Test
+    void messageIsShownAsMainHeading() {
+        String html = Main.generateHtml("Hallo studenten");
+
+        assertTrue(html.contains("<h1>Hallo studenten</h1>"),
+                "De boodschap moet in een h1 staan");
     }
 }

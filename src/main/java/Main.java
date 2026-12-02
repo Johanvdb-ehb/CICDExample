@@ -1,23 +1,38 @@
-import java.io.File;
-import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 public class Main {
-	public static void main(String[] args) {
 
-		String message = "Hello, GitHub Actions! with CI/CD and Pages!!";
-		System.out.println(message);
+	static final String MESSAGE = "Hello, GitHub Actions!";
 
-		File dir = new File("target/site");
-		if (!dir.exists()) {
-			// create directories target/ and target/site if they don't exist
-			dir.mkdirs();
-		}
+	/**
+	 * Bouwt de HTML-pagina op. Deze methode schrijft niets naar schijf,
+	 * zodat je ze eenvoudig kan testen.
+	 */
+	public static String generateHtml(String message) {
+		return """
+                <!DOCTYPE html>
+                <html lang="nl">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>CI/CD met GitHub Actions</title>
+                </head>
+                <body>
+                    <h1>%s</h1>
+                </body>
+                </html>
+                """.formatted(message);
+	}
 
-		try (FileWriter writer = new FileWriter("target/site/index.html")) {
-			writer.write("<html><body><h1>" + message + "</h1></body></html>");
-		} catch (IOException e) {
-			System.err.println("Error writing HTML file: " + e.getMessage());
-		}
+	/**
+	 * Schrijft de pagina naar target/site/index.html.
+	 * GitHub Actions publiceert die map daarna op GitHub Pages.
+	 */
+	public static void main(String[] args) throws IOException {
+		Path output = Path.of("target", "site", "index.html");
+		Files.createDirectories(output.getParent());
+		Files.writeString(output, generateHtml(MESSAGE));
+		System.out.println("Website gegenereerd: " + output.toAbsolutePath());
 	}
 }
